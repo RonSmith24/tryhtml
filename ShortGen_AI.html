@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShortGen AI — Ketik Topik, Dapat Video</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080810;--s1:#0f0f1a;--s2:#161625;--s3:#1e1e30;--acc:#6c47ff;--acc2:#ff4757;--acc3:#00e5a0;--gold:#ffd060;--txt:#eeeeff;--muted:rgba(238,238,255,.45);--dim:rgba(238,238,255,.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background:var(--bg);color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 60% 50% at 20% 20%,rgba(108,71,255,.12) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 80% 80%,rgba(0,229,160,.07) 0%,transparent 60%);pointer-events:none}
+body::after{content:'';position:fixed;inset:0;z-index:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.015'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:0 20px}
+header{padding:28px 20px 0;max-width:860px;margin:0 auto;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;background:linear-gradient(90deg,#6c47ff,#00e5a0);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo span{-webkit-text-fill-color:rgba(238,238,255,.3);color:rgba(238,238,255,.3)}
+.key-btn{font-size:11px;padding:6px 14px;border-radius:20px;border:1px solid rgba(108,71,255,.4);background:rgba(108,71,255,.08);color:#a08dff;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif}
+.key-btn:hover{background:rgba(108,71,255,.18);border-color:rgba(108,71,255,.7)}
+.hero{padding:48px 0 36px;text-align:center}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,9vw,88px);letter-spacing:2px;line-height:.95;margin-bottom:16px}
+.hero-title .g{background:linear-gradient(135deg,#6c47ff,#ff4757,#ffd060);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{color:var(--muted);font-size:16px;max-width:480px;margin:0 auto 36px;line-height:1.6;font-weight:300}
+.input-stage{background:var(--s1);border:1px solid rgba(108,71,255,.25);border-radius:20px;padding:24px;margin-bottom:20px;position:relative;transition:border-color .3s}
+.input-stage:focus-within{border-color:rgba(108,71,255,.6);box-shadow:0 0 0 4px rgba(108,71,255,.06)}
+.input-stage-label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:12px;font-weight:600}
+.main-input{width:100%;background:transparent;border:none;outline:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:17px;font-weight:400;color:var(--txt);resize:none;min-height:64px;line-height:1.5}
+.main-input::placeholder{color:var(--dim)}
+.input-footer{display:flex;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:10px}
+.char-count{font-size:11px;color:var(--dim)}
+.examples{display:flex;gap:6px;flex-wrap:wrap}
+.eg{font-size:11px;padding:4px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;transition:all .15s}
+.eg:hover{border-color:rgba(108,71,255,.5);color:var(--txt);background:rgba(108,71,255,.08)}
+.settings-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px}
+.setting-box{background:var(--s1);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px}
+.setting-box label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:8px;font-weight:600}
+select{width:100%;background:var(--s2);border:1px solid rgba(255,255,255,.06);border-radius:8px;color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;padding:7px 10px;outline:none;cursor:pointer}
+select:focus{border-color:rgba(108,71,255,.5)}
+select option{background:#161625}
+.gen-btn{width:100%;padding:18px;border-radius:14px;border:none;background:linear-gradient(135deg,#6c47ff 0%,#8b6dff 100%);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;margin-bottom:28px}
+.gen-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15),transparent);opacity:0;transition:.2s}
+.gen-btn:hover::before{opacity:1}
+.gen-btn:hover{transform:translateY(-2px);box-shadow:0 10px 40px rgba(108,71,255,.4)}
+.gen-btn:active{transform:translateY(0)}
+.gen-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.prog-section{display:none;margin-bottom:24px}
+.prog-section.on{display:block}
+.prog-steps{display:flex;flex-direction:column;gap:10px}
+.prog-step{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--s1);border-radius:12px;border:1px solid rgba(255,255,255,.05);transition:all .3s}
+.prog-step.active{border-color:rgba(108,71,255,.4);background:rgba(108,71,255,.06)}
+.prog-step.done{border-color:rgba(0,229,160,.3);background:rgba(0,229,160,.04)}
+.prog-step.done .step-icon{background:rgba(0,229,160,.15);color:#00e5a0}
+.prog-step.active .step-icon{background:rgba(108,71,255,.2);color:#a08dff;animation:pulse 1.5s infinite}
+.step-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;background:rgba(255,255,255,.04);transition:all .3s}
+.step-info{flex:1}
+.step-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.step-desc{font-size:11px;color:var(--muted)}
+.step-status{font-size:11px;color:var(--dim)}
+.prog-step.done .step-status{color:#00e5a0}
+.prog-step.active .step-status{color:#a08dff}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.output-section{display:none}
+.output-section.on{display:block;animation:fadeUp .5s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.output-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+@media(max-width:600px){.output-grid{grid-template-columns:1fr}}
+.video-card{background:var(--s1);border:1px solid rgba(255,255,255,.06);border-radius:18px;overflow:hidden}
+.vcard-head{padding:16px 18px 12px;border-bottom:1px solid rgba(255,255,255,.05)}
+.vcard-title{font-size:13px;font-weight:600}
+.vcard-sub{font-size:10px;color:var(--muted);margin-top:1px}
+.phone-wrap{display:flex;justify-content:center;padding:20px}
+.phone{width:150px;height:266px;border-radius:22px;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.phone-bg-canvas{width:100%;height:100%;position:absolute;inset:0}
+.phone-ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:14px;text-align:center}
+.phone-niche{font-size:8px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:12px;background:var(--acc);color:#fff;margin-bottom:10px}
+.phone-headline{font-family:'Bebas Neue',sans-serif;font-size:17px;line-height:1.15;color:#fff;letter-spacing:.5px;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.phone-headline em{color:var(--gold);font-style:normal}
+.phone-handle{position:absolute;bottom:18px;font-size:8px;color:rgba(255,255,255,.5);letter-spacing:.05em}
+.phone-progress{position:absolute;bottom:0;left:0;right:0;height:2px;background:rgba(255,255,255,.15)}
+.phone-progress-bar{height:100%;background:#fff;animation:ppb 52s linear forwards}
+@keyframes ppb{from{width:0}to{width:100%}}
+.yt-bar{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:space-between;padding:0 10px;align-items:center}
+.yt-dots{display:flex;gap:3px}
+.yt-dot{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.4)}
+.script-card{background:var(--s1);border:1px solid rgba(255,255,255,.06);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.script-body{padding:16px 18px;flex:1;font-size:13px;line-height:1.75;color:var(--muted);overflow-y:auto;max-height:260px;white-space:pre-wrap}
+.script-body strong{color:var(--txt);font-weight:600}
+.script-foot{padding:12px 18px;border-top:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:space-between}
+.score-badge{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;background:rgba(0,229,160,.12);color:#00e5a0;border:1px solid rgba(0,229,160,.25)}
+.copy-btn{font-size:11px;padding:5px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:transparent;color:var(--muted);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif}
+.copy-btn:hover{color:var(--txt);border-color:rgba(255,255,255,.3)}
+.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:600px){.bottom-row{grid-template-columns:1fr}}
+.mini-card{background:var(--s1);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px}
+.mini-title{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.mini-dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.scene-list{display:flex;flex-direction:column;gap:8px}
+.scene-item{display:flex;gap:10px;align-items:flex-start}
+.scene-num{width:20px;height:20px;border-radius:6px;background:rgba(108,71,255,.2);color:#a08dff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.scene-text{font-size:12px;color:var(--muted);line-height:1.5}
+.scene-kw{font-size:10px;color:#00e5a0;margin-top:2px;font-weight:500}
+.audio-vis{height:48px;display:flex;align-items:center;gap:2px;margin-bottom:12px}
+.audio-bar{flex:1;border-radius:2px;background:rgba(108,71,255,.25);transition:height .15s;min-height:4px}
+.audio-info-row{display:flex;justify-content:space-between;margin-bottom:10px}
+.audio-info-row span{font-size:11px;color:var(--muted)}
+.audio-play-btn{width:100%;padding:9px;border-radius:10px;border:1px solid rgba(108,71,255,.4);background:rgba(108,71,255,.1);color:#a08dff;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.audio-play-btn:hover{background:rgba(108,71,255,.25);border-color:rgba(108,71,255,.7)}
+.audio-desc-txt{font-size:11px;color:var(--dim);margin-top:8px;line-height:1.5}
+.meta-card{background:var(--s1);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px;margin-bottom:16px}
+.meta-sec{margin-bottom:14px}
+.meta-sec:last-child{margin-bottom:0}
+.meta-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.meta-val{font-size:13px;color:var(--txt);line-height:1.5;font-weight:500}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.tag{font-size:11px;padding:3px 10px;border-radius:14px;background:rgba(108,71,255,.12);border:1px solid rgba(108,71,255,.2);color:#a08dff}
+.action-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px}
+.act-btn{flex:1;min-width:120px;padding:13px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:var(--s2);color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px}
+.act-btn:hover{border-color:rgba(108,71,255,.5);background:rgba(108,71,255,.08)}
+.act-btn.primary{background:linear-gradient(135deg,#6c47ff,#8b6dff);border:none;font-weight:700}
+.act-btn.primary:hover{transform:translateY(-1px);box-shadow:0 8px 30px rgba(108,71,255,.35)}
+.modal-bg{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bg.on{display:flex}
+.modal{background:var(--s1);border:1px solid rgba(108,71,255,.3);border-radius:20px;padding:28px;width:100%;max-width:460px;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+.modal h2{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-bottom:6px}
+.modal p{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.6}
+.modal label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:6px}
+.modal input{width:100%;background:var(--s2);border:1px solid rgba(255,255,255,.08);border-radius:10px;color:var(--txt);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;padding:11px 14px;outline:none;margin-bottom:6px;transition:border-color .2s}
+.modal input:focus{border-color:rgba(108,71,255,.6)}
+.modal input::placeholder{color:var(--dim)}
+.modal-hint{font-size:11px;color:var(--dim);margin-bottom:16px}
+.modal-hint a{color:#a08dff;text-decoration:none}
+.modal-hint a:hover{text-decoration:underline}
+.modal-btns{display:flex;gap:10px;margin-top:8px}
+.modal-save{flex:1;padding:12px;border-radius:10px;border:none;background:linear-gradient(135deg,#6c47ff,#8b6dff);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:.2s}
+.modal-save:hover{opacity:.88}
+.modal-cancel{padding:12px 20px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:transparent;color:var(--muted);font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;cursor:pointer;transition:.2s}
+.modal-cancel:hover{color:var(--txt)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);z-index:200;background:var(--s2);border:1px solid rgba(255,255,255,.1);border-radius:30px;padding:10px 22px;font-size:13px;font-weight:500;white-space:nowrap;transition:transform .35s,opacity .35s;opacity:0;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.ok{border-color:rgba(0,229,160,.4);color:#00e5a0}
+.toast.err{border-color:rgba(255,71,87,.4);color:#ff4757}
+footer{text-align:center;padding:32px 20px 48px;font-size:11px;color:rgba(238,238,255,.15);position:relative;z-index:1}
+footer a{color:rgba(108,71,255,.5);text-decoration:none}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(108,71,255,.3);border-radius:2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Short<span>Gen</span> AI</div>
+  <button class="key-btn" onclick="openModal()">⚙ API Key</button>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1 class="hero-title">KETIK TOPIK<br><span class="g">DAPAT VIDEO</span></h1>
+    <p class="hero-sub">Satu prompt → script viral + scene video + backsound + hashtags. Siap upload ke YouTube Shorts.</p>
+  </div>
+
+  <div class="input-stage">
+    <div class="input-stage-label">Topik video kamu</div>
+    <textarea class="main-input" id="mainInput" placeholder="Contoh: kenapa orang yang paling pintar justru paling sering kesepian..." rows="3" oninput="updateChar()"></textarea>
+    <div class="input-footer">
+      <div class="char-count"><span id="charNum">0</span> karakter</div>
+      <div class="examples">
+        <div class="eg" onclick="fillEg(this)">Dark psychology</div>
+        <div class="eg" onclick="fillEg(this)">Cara otak membohongi kamu</div>
+        <div class="eg" onclick="fillEg(this)">Rahasia orang sukses diam-diam</div>
+        <div class="eg" onclick="fillEg(this)">Fakta tidur yang mengerikan</div>
+        <div class="eg" onclick="fillEg(this)">Kenapa kamu selalu terlambat</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="settings-row">
+    <div class="setting-box">
+      <label>Niche</label>
+      <select id="nicheSelect">
+        <option value="psychology">🧠 Psychology</option>
+        <option value="finance">💰 Finance</option>
+        <option value="health">❤️ Health</option>
+        <option value="crime">🔍 True Crime</option>
+        <option value="motivation">⚡ Motivation</option>
+        <option value="science">🔬 Science</option>
+      </select>
+    </div>
+    <div class="setting-box">
+      <label>Tone</label>
+      <select id="toneSelect">
+        <option value="shocking and mind-blowing">😱 Shocking</option>
+        <option value="dark and mysterious">🌑 Dark</option>
+        <option value="educational">📚 Educational</option>
+        <option value="motivational">⚡ Motivational</option>
+        <option value="storytelling">📖 Story</option>
+      </select>
+    </div>
+    <div class="setting-box">
+      <label>Target</label>
+      <select id="targetSelect">
+        <option value="USA">🇺🇸 USA (RPM $15-25)</option>
+        <option value="Global English">🌍 Global</option>
+        <option value="Indonesia">🇮🇩 Indonesia</option>
+      </select>
+    </div>
+    <div class="setting-box">
+      <label>Durasi</label>
+      <select id="durSelect">
+        <option value="45">⚡ 45 detik</option>
+        <option value="60">🎬 60 detik</option>
+        <option value="30">🔥 30 detik</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="gen-btn" id="genBtn" onclick="generateAll()">▶ &nbsp;GENERATE VIDEO SEKARANG</button>
+
+  <div class="prog-section" id="progSection">
+    <div class="prog-steps">
+      <div class="prog-step" id="ps1"><div class="step-icon">📝</div><div class="step-info"><div class="step-name">Menulis script viral</div><div class="step-desc">Hook + narasi + CTA untuk penonton USA</div></div><div class="step-status" id="pss1">Menunggu...</div></div>
+      <div class="prog-step" id="ps2"><div class="step-icon">🎬</div><div class="step-info"><div class="step-name">Merancang scene & visual</div><div class="step-desc">Keyword Pexels + urutan scene 9:16</div></div><div class="step-status" id="pss2">Menunggu...</div></div>
+      <div class="prog-step" id="ps3"><div class="step-icon">🎵</div><div class="step-info"><div class="step-name">Membuat backsound ambience</div><div class="step-desc">Generate audio atmosfer otomatis</div></div><div class="step-status" id="pss3">Menunggu...</div></div>
+      <div class="prog-step" id="ps4"><div class="step-icon">🏷️</div><div class="step-info"><div class="step-name">Generate judul & hashtags</div><div class="step-desc">Optimasi SEO YouTube untuk viral</div></div><div class="step-status" id="pss4">Menunggu...</div></div>
+    </div>
+  </div>
+
+  <div class="output-section" id="outputSection">
+    <div class="output-grid">
+      <div class="video-card">
+        <div class="vcard-head"><div class="vcard-title">Preview 9:16</div><div class="vcard-sub">1080 × 1920 · YouTube Shorts</div></div>
+        <div class="phone-wrap">
+          <div class="phone">
+            <canvas class="phone-bg-canvas" id="bgCanvas" width="150" height="266"></canvas>
+            <div class="phone-ui">
+              <div class="yt-bar"><span style="font-size:8px;color:rgba(255,255,255,.5)" id="ytHandle">@Channel</span><div class="yt-dots"><div class="yt-dot"></div><div class="yt-dot"></div><div class="yt-dot"></div></div></div>
+              <div class="phone-niche" id="phoneNiche">Psychology</div>
+              <div class="phone-headline" id="phoneHeadline">Topik kamu akan muncul di sini</div>
+              <div class="phone-handle" id="phoneHandle">@ShortGen AI</div>
+            </div>
+            <div class="phone-progress"><div class="phone-progress-bar" id="phonePBar"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="script-card">
+        <div class="vcard-head"><div class="vcard-title">Script Narasi</div><div class="vcard-sub" id="scriptMeta">-- kata · -- detik</div></div>
+        <div class="script-body" id="scriptBody">Script akan muncul setelah generate...</div>
+        <div class="script-foot">
+          <div class="score-badge" id="viralScore">Viral Score: --/100</div>
+          <button class="copy-btn" onclick="copyEl('scriptBody','Script disalin!')">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-row">
+      <div class="mini-card">
+        <div class="mini-title"><span class="mini-dot" style="background:#6c47ff"></span>Scene Breakdown</div>
+        <div class="scene-list" id="sceneList"><div style="font-size:12px;color:var(--dim)">Scene muncul setelah generate...</div></div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-title"><span class="mini-dot" style="background:#00e5a0"></span>Backsound Ambience</div>
+        <div class="audio-vis" id="audioVis"></div>
+        <div class="audio-info-row"><span id="audioName">Belum digenerate</span><span id="audioDur">--:--</span></div>
+        <button class="audio-play-btn" id="audioBtn" onclick="toggleAudio()">▶ &nbsp;Play Preview Backsound</button>
+        <div class="audio-desc-txt" id="audioDesc"></div>
+      </div>
+    </div>
+
+    <div class="meta-card">
+      <div class="meta-sec"><div class="meta-lbl">Judul YouTube</div><div class="meta-val" id="ytTitle">--</div></div>
+      <div class="meta-sec"><div class="meta-lbl">Deskripsi</div><div class="meta-val" id="ytDesc" style="font-size:12px;color:var(--muted)">--</div></div>
+      <div class="meta-sec"><div class="meta-lbl">Hashtags</div><div class="tags-wrap" id="tagsWrap"></div></div>
+      <div class="meta-sec"><div class="meta-lbl">Jadwal Upload Terbaik</div><div class="meta-val" style="color:#ffd060;font-size:12px" id="uploadTime">--</div></div>
+    </div>
+
+    <div class="action-row">
+      <button class="act-btn" onclick="copyAll()">📋 Copy Semua</button>
+      <button class="act-btn" onclick="downloadTxt()">⬇ Download .txt</button>
+      <button class="act-btn" onclick="resetAndGenerate()">🔄 Topik Baru</button>
+      <button class="act-btn primary" onclick="sendPrompt('Buatkan aku 7 variasi topik ' + document.getElementById(\'nicheSelect\').value + ' untuk konten seminggu penuh, masing-masing beda angle dan hook-nya')">📅 7 Topik Minggu Ini ↗</button>
+    </div>
+  </div>
+</main>
+
+<footer>ShortGen AI · Hosting gratis di <a href="https://pages.github.com" target="_blank">GitHub Pages</a> · API key tersimpan di browser kamu saja</footer>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2>SETUP API KEY</h2>
+    <p>Isi sekali, selamanya jalan. Key tersimpan di browser kamu — tidak pernah dikirim ke server manapun selain Anthropic langsung.</p>
+    <label>Claude API Key</label>
+    <input type="password" id="keyInput" placeholder="sk-ant-api03-...">
+    <div class="modal-hint">Gratis daftar di <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → dapat $5 kredit (~500 video)</div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()">Batal</button>
+      <button class="modal-save" onclick="saveKey()">Simpan & Mulai</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+let apiKey = localStorage.getItem('sg_key') || '';
+let audioCtx = null, audioNodes = [], audioPlaying = false, genData = {};
+
+window.addEventListener('load', () => {
+  if (apiKey) document.getElementById('keyInput').value = apiKey;
+  drawIdleCanvas();
+  buildVis(false);
+  if (!apiKey) setTimeout(openModal, 700);
+});
+
+// ── CANVAS ──
+function drawIdleCanvas() {
+  const c = document.getElementById('bgCanvas'), ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0,0,0,c.height);
+  g.addColorStop(0,'#0a0a1f'); g.addColorStop(.5,'#180a35'); g.addColorStop(1,'#0a1040');
+  ctx.fillStyle = g; ctx.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<60;i++){ctx.beginPath();ctx.arc(Math.random()*c.width,Math.random()*c.height,Math.random()*1.2,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${Math.random()*.6+.1})`;ctx.fill()}
+}
+function drawThemeCanvas(theme) {
+  const c = document.getElementById('bgCanvas'), ctx = c.getContext('2d');
+  const pal = {psychology:['#0a0a1f','#1a0535','#0a1040'],finance:['#0a1208','#0d2010','#050a0a'],health:['#080e18','#0a1a20','#081018'],crime:['#120808','#200a0a','#0a0808'],motivation:['#0f0a00','#201000','#0a0800'],science:['#08080f','#0a0a20','#060618']};
+  const cols = pal[theme]||pal.psychology;
+  const g = ctx.createLinearGradient(0,0,c.width,c.height);
+  g.addColorStop(0,cols[0]); g.addColorStop(.5,cols[1]); g.addColorStop(1,cols[2]);
+  ctx.fillStyle=g; ctx.fillRect(0,0,c.width,c.height);
+  for(let i=0;i<80;i++){ctx.beginPath();ctx.arc(Math.random()*c.width,Math.random()*c.height,Math.random()*1.5,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${Math.random()*.5+.05})`;ctx.fill()}
+  ctx.strokeStyle='rgba(255,255,255,0.03)';ctx.lineWidth=1;
+  for(let y=0;y<c.height;y+=20){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(c.width,y);ctx.stroke()}
+}
+
+// ── AUDIO VIS ──
+function buildVis(active) {
+  const v = document.getElementById('audioVis'); v.innerHTML='';
+  for(let i=0;i<32;i++){const b=document.createElement('div');b.className='audio-bar';const h=active?(4+Math.random()*44):(4+Math.abs(Math.sin(i*.4))*20);b.style.height=h+'px';b.style.background=active?`rgba(0,229,160,${.3+Math.random()*.5})`:'rgba(108,71,255,.2)';v.appendChild(b)}
+}
+function animVis(){if(!audioPlaying)return;buildVis(true);setTimeout(animVis,150)}
+
+// ── AUDIO ENGINE ──
+function createAmbience(type) {
+  stopAudio();
+  audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  const master = audioCtx.createGain(); master.gain.value=0.18; master.connect(audioCtx.destination); audioNodes=[master];
+  const cfg = {psychology:{f:[40,80,160],t:'sine',n:.04},finance:{f:[50,100,200],t:'sine',n:.02},health:{f:[60,120,240],t:'sine',n:.06},crime:{f:[30,60,90],t:'sawtooth',n:.03},motivation:{f:[80,160,320],t:'sine',n:.03},science:{f:[55,110,220],t:'sine',n:.04}}[type]||{f:[40,80,160],t:'sine',n:.04};
+  cfg.f.forEach((f,i)=>{
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=cfg.t;o.frequency.value=f;g.gain.value=.12-i*.03;
+    o.connect(g);g.connect(master);o.start();audioNodes.push(o,g);
+    const lf=audioCtx.createOscillator(),lg=audioCtx.createGain();
+    lf.frequency.value=.05+i*.03;lg.gain.value=f*.02;
+    lf.connect(lg);lg.connect(o.frequency);lf.start();audioNodes.push(lf,lg);
+  });
+  const sz=audioCtx.sampleRate*2,buf=audioCtx.createBuffer(1,sz,audioCtx.sampleRate),d=buf.getChannelData(0);
+  let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0;
+  for(let i=0;i<sz;i++){const w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.96900*b2+w*.1538520;b3=.86650*b3+w*.3104856;b4=.55000*b4+w*.5329522;b5=-.7616*b5-w*.0168980;d[i]=(b0+b1+b2+b3+b4+b5+w*.5362)*cfg.n}
+  const ns=audioCtx.createBufferSource(),ng=audioCtx.createGain();
+  ns.buffer=buf;ns.loop=true;ng.gain.value=.3;ns.connect(ng);ng.connect(master);ns.start();audioNodes.push(ns,ng);
+}
+function stopAudio(){audioNodes.forEach(n=>{try{n.stop?n.stop():n.disconnect()}catch(e){}});audioNodes=[];if(audioCtx){audioCtx.close().catch(()=>{});audioCtx=null}audioPlaying=false}
+function toggleAudio(){
+  if(audioPlaying){stopAudio();document.getElementById('audioBtn').textContent='▶  Play Preview Backsound';buildVis(false)}
+  else{createAmbience(document.getElementById('nicheSelect').value);audioPlaying=true;document.getElementById('audioBtn').textContent='⏹  Stop Backsound';animVis();showToast('Backsound playing...','ok')}
+}
+
+// ── PROGRESS ──
+function setStep(n,s){
+  const el=document.getElementById('ps'+n),st=document.getElementById('pss'+n);
+  el.classList.remove('active','done');
+  if(s==='active'){el.classList.add('active');st.textContent='Proses...'}
+  else if(s==='done'){el.classList.add('done');st.textContent='✓ Selesai'}
+  else st.textContent='Menunggu...';
+}
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ── MAIN GENERATE ──
+async function generateAll() {
+  const key=apiKey, prompt=document.getElementById('mainInput').value.trim();
+  if(!key){openModal();showToast('Isi API key Claude dulu!','err');return}
+  if(!prompt){showToast('Ketik topik video dulu!','err');return}
+  const niche=document.getElementById('nicheSelect').value, tone=document.getElementById('toneSelect').value, target=document.getElementById('targetSelect').value, dur=document.getElementById('durSelect').value;
+  stopAudio();
+  document.getElementById('genBtn').disabled=true;
+  document.getElementById('outputSection').classList.remove('on');
+  document.getElementById('progSection').classList.add('on');
+  [1,2,3,4].forEach(i=>setStep(i,'wait'));
+
+  const fp=`Kamu adalah ahli konten YouTube Shorts viral, spesialis niche ${niche} untuk penonton ${target}.
+
+Buat paket konten lengkap untuk topik: "${prompt}"
+Tone: ${tone} | Durasi target: ${dur} detik
+
+BALAS HANYA dengan JSON valid, tanpa teks lain, tanpa backtick markdown:
+{"script":"naskah narasi ${dur} detik bahasa Inggris natural untuk ${target}, dimulai hook menghentikan scroll dalam 3 detik, diakhiri CTA follow","hook_line":"kalimat pertama paling mengejutkan max 15 kata","viral_score":angka_1_sampai_100,"score_reason":"1 kalimat alasan score","scenes":[{"num":1,"desc":"deskripsi visual 2-3 kata","keyword":"keyword pexels HD video","duration":"X detik"},{"num":2,"desc":"deskripsi scene 2","keyword":"keyword pexels","duration":"X detik"},{"num":3,"desc":"deskripsi scene 3","keyword":"keyword pexels","duration":"X detik"},{"num":4,"desc":"deskripsi scene 4","keyword":"keyword pexels","duration":"X detik"}],"audio_type":"nama ambience cocok contoh Dark Cinematic Drone","audio_desc":"1 kalimat kenapa cocok","yt_title":"judul YouTube viral max 70 karakter bahasa Inggris","yt_desc":"deskripsi 2 kalimat bahasa Inggris","hashtags":["#tag1","#tag2","#tag3","#tag4","#tag5","#tag6","#tag7","#tag8","#tag9","#tag10","#tag11","#tag12","#tag13","#tag14","#tag15"],"upload_time":"saran jam upload + alasan singkat","phone_headline":"teks 5-8 kata untuk overlay video bahasa Inggris","word_count":perkiraan_jumlah_kata}`;
+
+  try {
+    setStep(1,'active'); await delay(300);
+    const res = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2000,messages:[{role:'user',content:fp}]})});
+    if(!res.ok){const e=await res.json();throw new Error(e.error?.message||'API error '+res.status)}
+    const rd=await res.json();
+    let raw=rd.content[0].text.trim().replace(/```json|```/g,'').trim();
+    const d=JSON.parse(raw);
+    genData=d;
+    setStep(1,'done');
+
+    setStep(2,'active'); await delay(600);
+    renderScenes(d.scenes); drawThemeCanvas(niche);
+    setStep(2,'done');
+
+    setStep(3,'active'); await delay(500);
+    document.getElementById('audioName').textContent=d.audio_type||'Cinematic Ambience';
+    document.getElementById('audioDur').textContent=dur+':00';
+    document.getElementById('audioDesc').textContent=d.audio_desc||'';
+    buildVis(false);
+    setStep(3,'done');
+
+    setStep(4,'active'); await delay(400);
+    renderOutput(d,niche);
+    setStep(4,'done');
+
+    await delay(350);
+    document.getElementById('progSection').classList.remove('on');
+    document.getElementById('outputSection').classList.add('on');
+    document.getElementById('outputSection').scrollIntoView({behavior:'smooth',block:'start'});
+    showToast('Video package selesai! ✓','ok');
+  } catch(e) {
+    document.getElementById('progSection').classList.remove('on');
+    [1,2,3,4].forEach(i=>setStep(i,'wait'));
+    if(e.message.includes('401')||e.message.includes('auth')){showToast('API key salah! Klik ⚙ untuk cek.','err');openModal()}
+    else if(e.message.includes('JSON')){showToast('Format error. Coba generate ulang.','err')}
+    else showToast('Error: '+e.message.slice(0,55),'err');
+  } finally {
+    document.getElementById('genBtn').disabled=false;
+  }
+}
+
+function renderScenes(scenes) {
+  const list=document.getElementById('sceneList');
+  if(!scenes?.length){list.innerHTML='<div style="font-size:12px;color:var(--dim)">Tidak ada data scene</div>';return}
+  list.innerHTML=scenes.map(s=>`<div class="scene-item"><div class="scene-num">${s.num}</div><div><div class="scene-text">${s.desc} <span style="color:var(--dim)">(${s.duration})</span></div><div class="scene-kw">🔍 Pexels: "${s.keyword}"</div></div></div>`).join('');
+}
+
+function renderOutput(d,niche) {
+  const words=d.script?d.script.split(' ').length:0;
+  document.getElementById('scriptBody').textContent=d.script||'--';
+  document.getElementById('scriptMeta').textContent=`${words} kata · ~${Math.round(words/2.3)} detik`;
+  document.getElementById('viralScore').textContent=`Viral Score: ${d.viral_score||'--'}/100`;
+  const nl={psychology:'Psychology',finance:'Finance',health:'Health',crime:'True Crime',motivation:'Motivation',science:'Science'};
+  document.getElementById('phoneNiche').textContent=nl[niche]||niche;
+  document.getElementById('phoneHeadline').innerHTML=(d.phone_headline||d.hook_line||'').replace(/(\w+\s+\w+)/,'<em>$1</em>');
+  document.getElementById('ytTitle').textContent=d.yt_title||'--';
+  document.getElementById('ytDesc').textContent=d.yt_desc||'--';
+  document.getElementById('uploadTime').textContent=d.upload_time||'7–9 AM EST atau 7–9 PM EST';
+  const tw=document.getElementById('tagsWrap');tw.innerHTML='';
+  (d.hashtags||[]).forEach(t=>{const s=document.createElement('span');s.className='tag';s.textContent=t;tw.appendChild(s)});
+  const bar=document.getElementById('phonePBar');bar.style.animation='none';void bar.offsetWidth;bar.style.animation='ppb 52s linear forwards';
+}
+
+// ── UI HELPERS ──
+function updateChar(){document.getElementById('charNum').textContent=document.getElementById('mainInput').value.length}
+function fillEg(el){document.getElementById('mainInput').value=el.textContent;updateChar()}
+function openModal(){document.getElementById('modalBg').classList.add('on')}
+function closeModal(){document.getElementById('modalBg').classList.remove('on')}
+function saveKey(){const k=document.getElementById('keyInput').value.trim();if(!k){showToast('Masukkan API key!','err');return}apiKey=k;localStorage.setItem('sg_key',k);closeModal();showToast('API key tersimpan! ✓','ok')}
+function copyEl(id,msg){navigator.clipboard.writeText(document.getElementById(id).textContent).catch(()=>{});showToast(msg||'Disalin!','ok')}
+function copyAll(){
+  if(!genData.script){showToast('Generate dulu!','err');return}
+  const d=genData;
+  navigator.clipboard.writeText(`SCRIPT:\n${d.script}\n\nJUDUL:\n${d.yt_title}\n\nDESKRIPSI:\n${d.yt_desc}\n\nHASHTAGS:\n${(d.hashtags||[]).join(' ')}\n\nJADWAL:\n${d.upload_time}`).catch(()=>{});
+  showToast('Semua disalin! ✓','ok');
+}
+function downloadTxt(){
+  if(!genData.script){showToast('Generate dulu!','err');return}
+  const d=genData;
+  const c=`SHORTGEN AI — VIDEO PACKAGE\n${'='.repeat(38)}\n\nSCRIPT:\n${d.script}\n\nJUDUL:\n${d.yt_title}\n\nDESKRIPSI:\n${d.yt_desc}\n\nHASHTAGS:\n${(d.hashtags||[]).join(' ')}\n\nSCENE BREAKDOWN:\n${(d.scenes||[]).map(s=>`Scene ${s.num}: ${s.desc} (${s.duration}) — Pexels: "${s.keyword}"`).join('\n')}\n\nJADWAL UPLOAD:\n${d.upload_time}\n\nVIRAL SCORE: ${d.viral_score}/100\nALASAN: ${d.score_reason}`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/plain;charset=utf-8'}));a.download='shortgen-package.txt';a.click();
+  showToast('File didownload! ✓','ok');
+}
+function resetAndGenerate(){document.getElementById('outputSection').classList.remove('on');document.getElementById('mainInput').focus()}
+function showToast(msg,type=''){const el=document.getElementById('toastEl');el.textContent=msg;el.className='toast show '+(type||'');setTimeout(()=>el.className='toast',3200)}
+document.getElementById('modalBg').addEventListener('click',e=>{if(e.target===document.getElementById('modalBg'))closeModal()});
+</script>
+</body>
+</html>
